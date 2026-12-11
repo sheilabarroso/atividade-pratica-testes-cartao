@@ -32,7 +32,7 @@ O retorno é sempre um objeto com os campos `nome`, `modalidade`, `limite` e `mo
 
 ## Estratégia de teste
 
-### Uso do Mock
+### Uso de Mock
 
 A função `consultarInadimplencia()` original devolve um resultado aleatório (`Math.random()`). Usada nos testes, ela faria os resultados mudarem a cada execução. Por isso, o módulo é substituído por um Mock do Jest:
 
