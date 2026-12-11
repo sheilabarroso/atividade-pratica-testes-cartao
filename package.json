@@ -7,7 +7,7 @@
     "test": "jest",
     "format:check": "prettier --check \"src/**/*.js\" \"tests/**/*.js\""
   },
-  "devDependencies": {
+  "devDependencies": 
     "jest": "^29.7.0",
     "prettier": "^3.4.2"
   },
