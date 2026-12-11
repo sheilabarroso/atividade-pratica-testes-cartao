@@ -1,4 +1,4 @@
-
+// Importa a função responsável por consultar a inadimplência do cliente.
 const { consultarInadimplencia } = require('./consultaCliente');
 
 // Declara a função responsável por analisar a solicitação do cartão.
