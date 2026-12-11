@@ -1,147 +1,127 @@
-# Atividade Prática – Testes Automatizados de Solicitação de Cartão de Crédito
+# Testes Automatizados – Solicitação de Cartão de Crédito
 
-## 1. Cenário
+Atividade prática da disciplina **Segurança, Teste, Validação e Sistemas**.
 
-Uma instituição financeira disponibiliza uma aplicação responsável por analisar solicitações de cartão de crédito. A função `solicitarCartao()`, implementada no arquivo `src/solicitaCartao.js`, recebe quatro parâmetros:
+Este repositório reúne os testes automatizados da função `solicitarCartao()`. A função analisa pedidos de cartão de crédito e decide se o pedido é aprovado e em qual modalidade. Os testes foram escritos com **Jest**. A consulta ao sistema externo de inadimplência é substituída por um **Mock**, e o **Prettier** confere a formatação do código.
 
-- `nome`: nome completo do solicitante;
-- `idade`: idade do solicitante;
-- `cpf`: CPF do solicitante;
-- `renda`: renda mensal do solicitante.
+## Grupo G#15
 
-A aplicação realiza inicialmente uma validação da idade. Em seguida, consulta um sistema externo para verificar se o cliente possui registros de inadimplência. Essa consulta é realizada pela função `consultarInadimplencia()`, definida em `src/consultaCliente.js`.
+| Integrante | Matrícula |
+|---|---|
+| Arthur Rebouças do Carmo | 2025019454 |
+| Sheila Matias Barroso | 2025014897 |
+| Carlos Rodrigo Ferreira da Silva | 2025014304 |
+| Vitoria Cavalcante Souza | 2025019481 |
 
-A aprovação e a modalidade do cartão são determinadas pelas seguintes regras:
+## Sistema testado
 
-| Condição | Resultado | Limite |
+A função `solicitarCartao(nome, idade, cpf, renda)` fica em `src/solicitaCartao.js` e segue três etapas:
+
+1. **Validação da idade:** o solicitante precisa ter 18 anos ou mais, e a idade precisa ser um número inteiro. Se não for, a função lança o erro `Idade inválida`.
+2. **Consulta de inadimplência:** a função chama `consultarInadimplencia(cpf)`, que fica em `src/consultaCliente.js` e representa um sistema externo.
+3. **Análise da renda:** só acontece quando o cliente não está inadimplente. É ela que define a modalidade e o limite do cartão.
+
+| Situação | Modalidade | Limite |
 |---|---|---:|
-| Idade inferior a 18 anos | Exceção: idade inválida | — |
-| Idade não inteira | Exceção: idade inválida | — |
 | Cliente inadimplente | Não aprovado | R$ 0 |
-| Cliente adimplente, renda inferior a R$ 1.500 | Não aprovado | R$ 0 |
-| Cliente adimplente, renda de R$ 1.500 até R$ 4.999,99 | Padrão | R$ 1.500 |
-| Cliente adimplente, renda igual ou superior a R$ 5.000 | Premium | R$ 10.000 |
+| Renda menor que R$ 1.500 | Não aprovado | R$ 0 |
+| Renda de R$ 1.500 até R$ 4.999,99 | Padrão | R$ 1.500 |
+| Renda de R$ 5.000 ou mais | Premium | R$ 10.000 |
 
-O objetivo da atividade é desenvolver testes automatizados que verifiquem o comportamento da aplicação, utilizando Jest e recursos de Mock para isolar a consulta ao sistema externo.
+O retorno é sempre um objeto com os campos `nome`, `modalidade`, `limite` e `motivo`. O nome volta sem espaços no início e no fim.
 
-## 2. Testes que deverão ser implementados
+## Estratégia de teste
 
-Os testes deverão contemplar, obrigatoriamente, os seguintes cenários:
+### Uso do Mock
 
-### A. Validação da idade
-
-1. Verificar se uma solicitação com idade inferior a 18 anos provoca a exceção esperada.
-2. Verificar se uma solicitação com idade não inteira provoca a exceção esperada.
-3. Verificar se a consulta de inadimplência não é executada quando a idade é inválida.
-4. Verificar se uma solicitação com idade igual a 18 anos pode prosseguir para a análise.
-
-### B. Consulta de inadimplência
-
-5. Simular um cliente inadimplente e verificar se a solicitação é negada.
-6. Verificar se o CPF informado é encaminhado corretamente para a função de consulta.
-7. Verificar se a inadimplência impede a aprovação mesmo quando a renda permite obter um cartão Premium.
-
-### C. Análise da renda
-
-8. Verificar a reprovação de um cliente adimplente com renda inferior a R$ 1.500.
-9. Verificar a aprovação da modalidade Padrão com renda exatamente igual a R$ 1.500.
-10. Verificar a aprovação da modalidade Padrão com renda de R$ 4.999,99.
-11. Verificar a aprovação da modalidade Premium com renda exatamente igual a R$ 5.000.
-12. Verificar a aprovação da modalidade Premium com renda superior a R$ 5.000.
-
-### D. Retorno da função
-
-13. Verificar se o objeto retornado contém os campos `nome`, `modalidade`, `limite` e `motivo`.
-14. Verificar se os espaços em branco no início e no final do nome são removidos.
-
-## 3. Requisitos técnicos
-
-A implementação dos testes deverá atender aos seguintes requisitos:
-
-- Utilizar **Jest** para criação e execução dos testes automatizados.
-- Utilizar **Mock** para substituir a função `consultarInadimplencia()`.
-- Configurar diferentes respostas para o Mock, contemplando clientes inadimplentes e adimplentes (dica: `consultarInadimplencia.mockReturnValue(valor_logico)`).
-- Verificar os resultados por meio de asserções do Jest (`expect`).
-- Organizar os testes utilizando `describe` e `test` ou `it`.
-- Utilizar **Prettier** para verificar a formatação do código JavaScript.
-
-### Padrão de escrita do código JavaScript
-
-Todos os arquivos JavaScript deverão seguir obrigatoriamente as seguintes convenções:
-
-1. **Ponto e vírgula:** utilizar ponto e vírgula (`;`) ao final de cada instrução.
-2. **Aspas simples:** utilizar aspas simples (`' '`) para delimitar strings.
-3. **Vírgula final:** não utilizar vírgula após o último elemento de objetos, arrays ou listas de parâmetros.
-4. **Indentação:** utilizar dois espaços para cada nível de indentação.
-
-O Prettier será utilizado para verificar automaticamente o cumprimento dessas convenções.
-
-## 4. Cobertura mínima exigida
-
-A execução dos testes deverá alcançar, no mínimo, os seguintes índices de cobertura sobre o arquivo `src/solicitaCartao.js`:
-
-| Indicador | Cobertura mínima |
-|---|---:|
-| Statements (instruções) | 90% |
-| Branches (ramificações) | 90% |
-| Functions (funções) | 90% |
-| Lines (linhas) | 90% |
-
-**Atenção:** os quatro indicadores devem atingir individualmente o percentual mínimo exigido.
-
-A cobertura será calculada exclusivamente sobre `src/solicitaCartao.js`. O arquivo `src/consultaCliente.js` não deverá ser incluído no cálculo, pois sua função será substituída por um Mock durante os testes.
-
-Comando para executar os testes e gerar o relatório:
-
-```bash
-npm test -- --coverage
-```
-
-## 5. Identificação do grupo
-
-Cada equipe deverá preencher obrigatoriamente o bloco de identificação no início do arquivo `tests/solicitaCartao.test.js`.
-
-- Substitua `GRUPO XX` pelo número de identificação do grupo.
-- Informe os nomes completos de todos os integrantes da equipe.
-- Não remova o bloco de identificação nem altere os nomes das variáveis.
-
-Exemplo de preenchimento:
+A função `consultarInadimplencia()` original devolve um resultado aleatório (`Math.random()`). Usada nos testes, ela faria os resultados mudarem a cada execução. Por isso, o módulo é substituído por um Mock do Jest:
 
 ```javascript
-// ==========================================
-// IDENTIFICAÇÃO DO GRUPO
-// ==========================================
+jest.mock('../src/consultaCliente');
 
-// Informe o número do grupo:
-const grupo = 'GRUPO 03'
-
-// Informe os nomes completos dos integrantes:
-const integrantes = [
-  'João da Silva',
-  'Maria Oliveira',
-  'Pedro Santos'
-]
-
-console.log(`Executando testes do ${grupo}`)
-console.log(`Integrantes: ${integrantes.join(', ')}`)
+consultarInadimplencia.mockReturnValue(true); // cliente inadimplente
+consultarInadimplencia.mockReturnValue(false); // cliente adimplente
 ```
 
-**Atenção:** os dados de identificação devem corresponder aos integrantes que efetivamente participaram da atividade. Todos os membros da equipe devem ser identificados.
+Antes de cada teste, `mockReset()` limpa o Mock, para que um teste não interfira no outro. O Mock também permite conferir se a consulta foi chamada, quantas vezes e com qual CPF.
 
-## 6. Entrega e avaliação
+### Cenários testados
 
-A entrega será realizada por meio do repositório GitHub disponibilizado para a atividade.
+Os testes ficam em `tests/solicitaCartao.test.js`. São 15 no total, divididos em quatro grupos (`describe`).
 
-| Critério | Requisito |
+**A. Validação da idade**
+- Idade menor que 18 lança o erro `Idade inválida`.
+- Idade que não é número inteiro (por exemplo, 18.5) lança o mesmo erro.
+- Com idade inválida, a consulta de inadimplência não é chamada. Esse caso é testado com 17 e com 25.7, usando `test.each`.
+- Com idade igual a 18, o pedido segue normalmente para a análise.
+
+**B. Consulta de inadimplência**
+- Cliente inadimplente tem o pedido negado, com o motivo `Cliente possui inadimplência`.
+- O CPF informado chega à consulta sem alteração (`toHaveBeenCalledWith`).
+- A inadimplência impede a aprovação mesmo quando a renda daria direito ao cartão Premium.
+
+**C. Análise da renda**
+
+Os casos usam os valores exatos dos limites entre as faixas, que é onde os erros costumam aparecer.
+- R$ 1.499,99: não aprovado, com o motivo `Renda insuficiente`.
+- R$ 1.500,00: Padrão.
+- R$ 4.999,99: Padrão.
+- R$ 5.000,00: Premium.
+- R$ 12.000,00: Premium.
+
+**D. Retorno da função**
+- O objeto retornado tem exatamente os campos `nome`, `modalidade`, `limite` e `motivo`, cada um com o tipo esperado.
+- Os espaços no início e no fim do nome são removidos.
+
+## Resultados
+
+### Cobertura de `src/solicitaCartao.js`
+
+| Indicador | Mínimo exigido | Obtido |
+|---|---:|---:|
+| Statements | 90% | 100% |
+| Branches | 90% | 100% |
+| Functions | 90% | 100% |
+| Lines | 90% | 100% |
+
+O arquivo `src/consultaCliente.js` fica fora do cálculo de cobertura, porque nos testes ele é substituído pelo Mock.
+
+### Formatação
+
+O código segue as regras definidas no `.prettierrc`:
+- ponto e vírgula no fim de cada instrução;
+- aspas simples nas strings;
+- nenhuma vírgula depois do último elemento;
+- indentação de dois espaços.
+
+## Como executar
+
+Pré-requisito: Node.js 18 ou mais recente.
+
+```bash
+git clone https://github.com/sheilabarroso/atividade-pratica-testes-cartao.git
+cd atividade-pratica-testes-cartao
+npm install
+```
+
+| Comando | O que faz |
 |---|---|
-| Identificação | Grupo e integrantes informados |
-| Testes funcionais | Todos os cenários obrigatórios contemplados |
-| Jest e Mock | Utilização correta dos recursos |
-| Cobertura | Mínimo de 90% em cada indicador |
-| Prettier | Código formatado corretamente |
+| `npm test` | Executa os testes |
+| `npm test -- --coverage` | Executa os testes e mostra o relatório de cobertura |
+| `npm run format:check` | Confere a formatação com o Prettier |
 
-**Data limite:** 20/12/2026, às 23h59.
+A cada push, o GitHub Actions (`.github/workflows/testes.yml`) roda automaticamente os testes com cobertura e a verificação do Prettier.
 
-A entrega deverá ser realizada pelo envio do link do repositório GitHub no Moodle.
+## Estrutura do projeto
 
-**Observação:** a avaliação não considerará apenas a quantidade de testes ou o percentual de cobertura, mas também a qualidade das verificações e a correta utilização dos recursos de teste automatizado.
+```
+.
+├── .github/workflows/testes.yml   # Verificação automática (GitHub Actions)
+├── src/
+│   ├── consultaCliente.js         # Consulta de inadimplência (sistema externo)
+│   └── solicitaCartao.js          # Regras de análise do cartão
+├── tests/
+│   └── solicitaCartao.test.js     # Testes automatizados com Jest e Mock
+├── .prettierrc                    # Regras de formatação
+└── package.json                   # Dependências, scripts e limites de cobertura
+```
